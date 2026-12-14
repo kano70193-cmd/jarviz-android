@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111e">
+<title>J.A.R.V.I.S. 2.0</title>
+<style>
+:root{--bg:#06111e;--panel:#0a1c2d;--line:#1b6b91;--cyan:#54d9ff;--muted:#8db5c8;--white:#e8f8ff;--green:#62f0bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#123552 0,#06111e 55%,#02070d 100%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b4962;padding-bottom:14px}
+.brand{letter-spacing:.22em;color:var(--cyan);font-size:13px}.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+h1{font-size:clamp(25px,6vw,42px);letter-spacing:.12em;margin:24px 0 4px;text-align:center}.sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2em}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:24px 0}.metric,.panel{background:linear-gradient(145deg,#0d263a,#071522);border:1px solid #174b68;border-radius:13px;padding:14px}.metric small{display:block;color:var(--muted);font-size:10px;letter-spacing:.15em}.metric strong{display:block;color:var(--cyan);font-size:18px;margin-top:5px}
+.core{display:grid;place-items:center;padding:22px 0 18px}.orb{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;border:1px solid #3bc9f4;box-shadow:0 0 22px #1a9dcb66,inset 0 0 30px #1683ad55;position:relative;background:radial-gradient(circle,#174664 0,#0b2439 45%,#06111e 72%);animation:pulse 4s infinite}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid #3bc9f477;border-radius:50%;inset:-10px}.orb:after{inset:-20px;border-style:dashed;opacity:.5;animation:spin 28s linear infinite}.orb span{font-size:34px;letter-spacing:.12em;color:#b8f2ff;text-shadow:0 0 15px #54d9ff}
+@keyframes pulse{50%{box-shadow:0 0 38px #1a9dcb99,inset 0 0 40px #1683ad77}}@keyframes spin{to{transform:rotate(360deg)}}
+button{border:1px solid #36b9e7;background:#0b2b42;color:var(--white);padding:13px 17px;border-radius:10px;font-weight:650;cursor:pointer}button:active{transform:scale(.98)}button.primary{background:#0879a5;border-color:#54d9ff;box-shadow:0 0 18px #168fc255}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.status{text-align:center;color:var(--green);font-size:13px;margin:15px 0 22px;min-height:20px}
+.panel h2{font-size:13px;letter-spacing:.16em;color:var(--cyan);margin:0 0 12px}.conversation{min-height:110px;max-height:260px;overflow:auto;color:#d5edf8;font-size:14px;line-height:1.5}.msg{padding:8px 0;border-bottom:1px solid #17364a}.msg b{color:var(--cyan)}.compose{display:flex;gap:8px;margin-top:12px}.compose input{min-width:0;flex:1;background:#04101a;border:1px solid #24516a;border-radius:9px;color:white;padding:12px;font-size:15px}
+.note{color:#86aabd;font-size:12px;line-height:1.5;margin-top:18px}.footer{text-align:center;color:#557d91;font-size:10px;letter-spacing:.14em;margin-top:26px}
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,1fr)}.orb{width:160px;height:160px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">STARK-INSPIRED SYSTEMS</div><div class="clock" id="clock">--:--:--</div></header>
+<h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL AI • PROTOTIPO 2.0</div>
+<section class="metrics">
+ <div class="metric"><small>NÚCLEO</small><strong id="core">EN LÍNEA</strong></div>
+ <div class="metric"><small>VOZ</small><strong id="voiceState">EN ESPERA</strong></div>
+ <div class="metric"><small>MEMORIA LOCAL</small><strong id="memoryState">ACTIVA</strong></div>
+</section>
+<div class="core"><div class="orb"><span>J.A.R.V.I.S.</span></div></div>
+<div class="controls"><button class="primary" id="mic">🎙 Hablar con Jarvis</button><button id="speakToggle">🔊 Voz activada</button><button id="clear">Borrar conversación</button></div>
+<div class="status" id="status">Sistemas inicializados. Esperando instrucciones.</div>
+<section class="panel">
+ <h2>CONSOLA DE CONVERSACIÓN</h2><div class="conversation" id="conversation"><div class="msg"><b>J.A.R.V.I.S.:</b> Buenas tardes. Núcleo de interfaz inicializado. Estoy listo para comenzar las pruebas.</div></div>
+ <form class="compose" id="form"><input id="command" autocomplete="off" placeholder="Escribe una instrucción..."><button class="primary">Enviar</button></form>
+</section>
+<p class="note">Esta primera entrega es la interfaz base: incluye reloj, conversación local, lectura en voz alta y reconocimiento de voz si el navegador lo admite. Todavía no contiene un modelo de IA conectado ni escucha permanente. La memoria de esta versión se guarda únicamente en este navegador.</p>
+<div class="footer">J.A.R.V.I.S. 2.0 • CONTROL HUMANO CONSERVADO</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let speechOn=true,recognition=null;
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('es-MX',{hour12:false})}tick();setInterval(tick,1000);
+function add(who,text){const d=document.createElement('div');d.className='msg';const b=document.createElement('b');b.textContent=who+': ';d.append(b,document.createTextNode(text));$('conversation').append(d);$('conversation').scrollTop=$('conversation').scrollHeight;localStorage.setItem('jarvis_chat',$('conversation').innerHTML)}
+function say(t){if(!speechOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=1; speechSynthesis.speak(u)}
+function respond(t){const q=t.toLowerCase();let a='He recibido tu instrucción. El núcleo de inteligencia todavía no está conectado; esta versión es la base de interfaz y voz.';if(q.includes('hola'))a='Buenas tardes. Sistemas de interfaz en línea. ¿Qué desea que preparemos?';else if(q.includes('hora'))a='La hora actual es '+new Date().toLocaleTimeString('es-MX')+'.';else if(q.includes('fecha'))a='Hoy es '+new Date().toLocaleDateString('es-MX',{dateStyle:'full'})+'.';else if(q.includes('quién eres')||q.includes('quien eres'))a='Soy J.A.R.V.I.S., tu proyecto de asistente personal. Esta es mi primera interfaz reconstruida.';else if(q.includes('estado'))a='Núcleo de interfaz en línea. Voz '+(speechOn?'activada':'desactivada')+'. Memoria local disponible.';add('J.A.R.V.I.S.',a);say(a)}
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('command').value.trim();if(!v)return;add('TÚ',v);$('command').value='';respond(v)});
+$('speakToggle').onclick=()=>{speechOn=!speechOn;$('speakToggle').textContent=speechOn?'🔊 Voz activada':'🔇 Voz desactivada';$('voiceState').textContent=speechOn?'ACTIVA':'SILENCIADA';};
+$('clear').onclick=()=>{if(confirm('¿Borrar la conversación guardada en este navegador?')){$('conversation').innerHTML='';localStorage.removeItem('jarvis_chat')}};
+if(localStorage.getItem('jarvis_chat'))$('conversation').innerHTML=localStorage.getItem('jarvis_chat');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang='es-MX';recognition.interimResults=false;recognition.onstart=()=>{$('status').textContent='Escuchando...';$('voiceState').textContent='ESCUCHANDO'};recognition.onend=()=>{$('status').textContent='En espera de instrucciones.';$('voiceState').textContent='EN ESPERA'};recognition.onerror=e=>{$('status').textContent='No se pudo usar el micrófono: '+e.error};recognition.onresult=e=>{const t=e.results[0][0].transcript;add('TÚ',t);respond(t)};$('mic').onclick=()=>{try{recognition.start()}catch(e){$('status').textContent='El reconocimiento ya está activo.'}}}
+else{$('mic').onclick=()=>{$('status').textContent='Este navegador no ofrece reconocimiento de voz. Prueba con Chrome y conexión segura HTTPS.'};$('status').textContent='Interfaz lista. Voz depende de la compatibilidad del navegador.'}
+</script></body></html>
